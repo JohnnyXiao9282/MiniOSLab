@@ -1,1 +1,29 @@
-// TODO
+#include "allocator.h"
+#include <sys/mman.h>
+
+static block_header_t *free_list = NULL;
+static void *heap_start = NULL;
+static size_t heap_total = 0;
+
+void allocator_init(size_t heap_size) {
+    heap_start = mmap(NULL, heap_size, PROT_READ | PROT_WRITE,
+                      MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (heap_start == MAP_FAILED) {
+        heap_start = NULL;
+        return;
+    }
+    heap_total = heap_size;
+    free_list = (block_header_t *)heap_start;
+    free_list->size = heap_size - sizeof(block_header_t);
+    free_list->is_free = 1;
+    free_list->next = NULL;
+}
+
+void allocator_destroy(void) {
+    if (heap_start != NULL) {
+        munmap(heap_start, heap_total);
+    }
+    heap_start = NULL;
+    heap_total = 0;
+    free_list = NULL;
+}
