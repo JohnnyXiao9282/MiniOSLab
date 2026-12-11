@@ -35,6 +35,14 @@ void *mini_malloc(size_t size) {
     return NULL;
 }
 
+void mini_free(void *ptr) {
+    if (ptr == NULL) {
+        return;
+    }
+    block_header_t *block = (block_header_t *)((char *)ptr - sizeof(block_header_t));
+    block->is_free = 1;
+}
+
 void allocator_destroy(void) {
     if (heap_start != NULL) {
         munmap(heap_start, heap_total);
