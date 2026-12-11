@@ -4,12 +4,17 @@
 #include <stddef.h>
 
 #define ALIGNMENT 16
-// TODO: ALIGN(size) macro, rounding size up to a multiple of ALIGNMENT
+#define ALIGN(size) (((size) + (ALIGNMENT - 1)) & ~(ALIGNMENT - 1))
 
 typedef struct block_header {
-  // TODO: size, is_free, next
+    size_t size;
+    int is_free;
+    struct block_header *next;
 } block_header_t;
 
-// TODO: declare allocator_init, mini_malloc, mini_free, allocator_destroy
+void allocator_init(size_t heap_size);
+void *mini_malloc(size_t size);
+void mini_free(void *ptr);
+void allocator_destroy(void);
 
 #endif
