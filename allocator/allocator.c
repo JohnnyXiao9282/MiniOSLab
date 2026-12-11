@@ -19,6 +19,22 @@ void allocator_init(size_t heap_size) {
     free_list->next = NULL;
 }
 
+void *mini_malloc(size_t size) {
+    if (size == 0) {
+        return NULL;
+    }
+    size = ALIGN(size);
+    block_header_t *curr = free_list;
+    while (curr != NULL) {
+        if (curr->is_free && curr->size >= size) {
+            curr->is_free = 0;
+            return (char *)curr + sizeof(block_header_t);
+        }
+        curr = curr->next;
+    }
+    return NULL;
+}
+
 void allocator_destroy(void) {
     if (heap_start != NULL) {
         munmap(heap_start, heap_total);

@@ -8,5 +8,9 @@
     },
     "[makefile]": {
         "editor.insertSpaces": false
+    },
+    "files.associations": {
+        "*.dbclient-js": "javascript",
+        "initializer_list": "cpp"
     }
 }
