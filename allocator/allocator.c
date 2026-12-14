@@ -5,6 +5,19 @@ static block_header_t *free_list = NULL;
 static void *heap_start = NULL;
 static size_t heap_total = 0;
 
+static void split_block(block_header_t *block, size_t size) {
+    if (block->size < size + sizeof(block_header_t) + ALIGNMENT) {
+        return;
+    }
+    block_header_t *remainder =
+        (block_header_t *)((char *)block + sizeof(block_header_t) + size);
+    remainder->size = block->size - size - sizeof(block_header_t);
+    remainder->is_free = 1;
+    remainder->next = block->next;
+    block->size = size;
+    block->next = remainder;
+}
+
 void allocator_init(size_t heap_size) {
     heap_start = mmap(NULL, heap_size, PROT_READ | PROT_WRITE,
                       MAP_PRIVATE | MAP_ANON, -1, 0);
